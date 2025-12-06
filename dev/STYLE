@@ -1,0 +1,94 @@
+### BEST PRACTICES ###
+
+Code:
+- In general, follow the PEP8 guidelines and all other Python conventions
+- Keep database queries, exception classes and message strings in separated
+  files
+
+Database:
+- Make sure that every database table is either managed by the core or by one
+  and only one extension
+- Interfaces and plugins must not query the database directly, but do it
+  through either the core or an extension
+
+Addon relations:
+- Extensions and interfaces can only use core's or other extensions' APIs
+  Plugins can use all APIs
+- Do not import attributes from other addons directly, use APIs
+  For example do not use wx.GetApp() in the plugins to make calls to the
+  interface
+- Import optional dependency APIs with the appropriate function
+- Circular addon dependencies are not supported
+
+User databases:
+- All addons should be able to ignore databases that were created without their
+  support
+  Pay particular attention to copying/pasting
+- Don't rely on automatic database maintenance procedures when the database or
+  the entire program is closed, in fact in case of a crash, since the procedure
+  hasn't been started yet, the database could get damaged or anyway be left in
+  an unpredicted state
+
+Threading:
+- Make sure that all the commands that can be launched either directly by the
+  user (through interaction with the interfaces and their plugins) or
+  automatically (e.g. by a timer) are protected by the Protection class methods
+
+Versioning:
+- Component versioning follows http://semver.org/
+  Addon versioning merges the MINOR and PATCH numbers
+- Major addon version number should be increased when breaking backward
+  compatibility:
+  * when some API attributes are removed or their input or output values are
+    changed (also because of cascading effects from changes to the addon's
+    dependencies)
+  * when the addon cannot manage user databases created with the previous
+    release anymore without updating them
+
+Development:
+- Let populate database create items with all the supported features
+- Add all possible user actions to the simulator
+
+Info modules:
+- authors:
+    Tuple of author names and contacts
+    Required but can have an empty value
+- contributors:
+    Tuple of contributor names and contacts
+    Optional
+- version:
+    Full addon version number
+    Required
+- description:
+    Short description of the addons
+    Required but can have an empty value
+- website:
+    Web reference for the addon
+    Required but can have an empty value
+- affects_database:
+    Set to True if the extension can write the user database or if it affects
+    the standards with which other extensions read or write the user database
+    In general, this option determines which extensions are added to the
+    CoMpatibility table and hence used for compatibility checks when opening a
+    user database
+    Each extension that affects databases must have a corresponding module in
+    the dbdeps package with the add, remove and the necessary upgrade functions
+    Required only for core and extensions
+- provides_tables:
+    Names of the database tables managed by the extension
+    If another extension provides some of those tables, Outspline won't load
+    Required only for core and extensions, and can have an empty value
+- dependencies:
+    Tuple of required dependencies for the addon
+    If not all dependencies are satisfied, the addon is not loaded
+    Optional
+- optional_dependencies:
+    Tuple of optional dependencies for the addon
+    If not all optional dependencies are satisfied, the addon is loaded anyway,
+    and only some of its functionalities will be disabled
+    Optional
+- database_dependency_group_N:
+    Names and versions of the N-th group of addons that must appear in the
+    CoMpatibility table of a user database for this addon to manage its N-th
+    group of features related to such user database
+    Optional
